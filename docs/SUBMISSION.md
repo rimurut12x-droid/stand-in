@@ -19,7 +19,7 @@ After the deadline: no production deploys to this site until winners are announc
 | Teammates | none (solo) |
 | Code link (optional) | https://github.com/rimurut12x-droid/stand-in |
 | Test credentials | Not needed. No login. Demo team page: https://standin-desk.netlify.app/s/robin-demo · demo desk: https://standin-desk.netlify.app/s/robin-demo/desk#demo |
-| Demo video (if asked) | (YouTube link after upload) |
+| Demo video (if asked) | https://youtu.be/BoCkIZCSa8w |
 | X handle (if asked) | @0xmaxzz |
 
 ## "How your app uses the primitive" (paste)

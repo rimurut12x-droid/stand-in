@@ -4,6 +4,8 @@
 
 Live: **https://standin-desk.netlify.app** · Demo team page: [/s/robin-demo](https://standin-desk.netlify.app/s/robin-demo) · Demo desk: [/s/robin-demo/desk#demo](https://standin-desk.netlify.app/s/robin-demo/desk#demo)
 
+Demo video: https://youtu.be/BoCkIZCSa8w
+
 Built for **Netlify Unwrapped 2026, week 2 (work tools)** on **Netlify Database** and **Netlify AI Gateway**.
 
 ## The problem
