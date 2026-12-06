@@ -235,3 +235,4 @@ input:focus, textarea:focus { outline: 2px solid var(--green); outline-offset: 1
   .chat-input { flex-wrap: wrap; }
   .chat-input .asker { width: 100%; }
 }
+.working-line { color: var(--green); font-size: 0.9rem; animation: blink 1.6s infinite; }

@@ -93,6 +93,28 @@ export default function Desk() {
     setTab(isNew ? "before" : phase === "before" ? "before" : data.standin.is_demo ? "away" : phase === "away" ? "away" : "back");
   }, [data]);
 
+  async function run(kind: "stress" | "brief") {
+    setWorking(kind);
+    setActionErr("");
+    try {
+      await api(`standins/${slug}/${kind === "stress" ? "stress" : "briefing"}`, { key, body: {} });
+      await load();
+    } catch (e) {
+      setActionErr((e as Error).message);
+    } finally {
+      setWorking("");
+    }
+  }
+
+  const [autoStressed, setAutoStressed] = useState(false);
+  useEffect(() => {
+    // First visit after building: run the stress test right away so the holes show up.
+    if (data && !data.standin.is_demo && data.gaps.length === 0 && !autoStressed && working === "") {
+      setAutoStressed(true);
+      run("stress");
+    }
+  }, [data]);
+
   const waiting = useMemo(() => (data?.questions ?? []).filter((q) => q.status !== "answered" && !q.owner_reply), [data]);
 
   if (!key || (error && !data)) {
@@ -125,19 +147,6 @@ export default function Desk() {
   const holes = data.gaps.filter((g) => g.verdict !== "covered" && !g.patched);
   const answeredCount = data.questions.filter((q) => q.status === "answered").length;
   const shown = filter === "waiting" ? waiting : data.questions;
-
-  async function run(kind: "stress" | "brief") {
-    setWorking(kind);
-    setActionErr("");
-    try {
-      await api(`standins/${slug}/${kind === "stress" ? "stress" : "briefing"}`, { key, body: {} });
-      await load();
-    } catch (e) {
-      setActionErr((e as Error).message);
-    } finally {
-      setWorking("");
-    }
-  }
 
   return (
     <section className="wrap desk pad">
@@ -215,7 +224,10 @@ export default function Desk() {
                 )}
               </div>
             ))}
-            {data.gaps.length === 0 && <p className="muted">No stress test yet. Run one.</p>}
+            {working === "stress" && (
+              <p className="working-line mono">Imagining what your team will ask, then grading your handoff against it…</p>
+            )}
+            {data.gaps.length === 0 && working !== "stress" && <p className="muted">No stress test yet. Run one.</p>}
           </div>
         </div>
       )}

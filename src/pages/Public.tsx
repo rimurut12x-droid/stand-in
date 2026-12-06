@@ -26,7 +26,9 @@ export default function PublicPage() {
   useEffect(() => {
     refresh();
   }, [slug]);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), [msgs]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [msgs]);
 
   async function ask(text: string) {
     const question = text.trim();

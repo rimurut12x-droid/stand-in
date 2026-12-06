@@ -72,18 +72,10 @@ async function createStandin(req: Request, ip: string) {
   const handoff = await buildHandoff({ name, role, awayFrom, awayTo, notes });
   const key = newKey();
   const slug = slugFor(name);
-  const [row] = await db().sql<{ id: number }>`
+  // The raw brain dump is never stored: only the cleaned handoff (secrets stripped) is kept.
+  await db().sql`
     INSERT INTO standins (slug, admin_hash, name, role, away_from, away_to, raw_notes, handoff)
-    VALUES (${slug}, ${sha256(key)}, ${name}, ${role}, ${awayFrom}, ${awayTo}, ${notes}, ${JSON.stringify(handoff)}::jsonb)
-    RETURNING id`;
-  try {
-    const gaps = await stressTest(handoff, name, role);
-    for (const g of gaps) {
-      await db().sql`INSERT INTO gaps (standin_id, question, verdict, why) VALUES (${row.id}, ${g.question}, ${g.verdict}, ${g.why})`;
-    }
-  } catch (e) {
-    console.error("stress test failed", e);
-  }
+    VALUES (${slug}, ${sha256(key)}, ${name}, ${role}, ${awayFrom}, ${awayTo}, '', ${JSON.stringify(handoff)}::jsonb)`;
   return json({ slug, adminKey: key }, 201);
 }
 
@@ -98,6 +90,10 @@ async function ask(s: Standin, req: Request, ip: string) {
   const facts = await db().sql<{ question: string; answer: string }>`
     SELECT question, answer FROM facts WHERE standin_id = ${s.id} ORDER BY created_at DESC LIMIT 60`;
   const result = await askStandIn({ owner: s.name, awayTo: day(s.away_to), handoff: s.handoff, facts, question });
+  if (!result.answer?.trim()) {
+    result.status = "unknown";
+    result.answer = `I can't answer that from ${s.name.split(" ")[0]}'s handoff. Your question is saved for when they're back.`;
+  }
   const [q] = await db().sql<{ id: number }>`
     INSERT INTO questions (standin_id, asker, question, answer, status, topic)
     VALUES (${s.id}, ${asker}, ${question}, ${result.answer}, ${result.status}, ${clip(result.topic, 80)})

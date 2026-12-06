@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, deskKeyStore } from "../api";
 
-const SAMPLE = `Off from Dec 20 to Jan 5, no laptop.
+const SAMPLE = `Off for the holidays, no laptop.
 - Q4 analytics dashboard: done except the churn chart. Lucia can finish it, the query is in the "churn v2" notebook. Don't publish to execs before I'm back.
 - Vendor contract with Brightdata renews Jan 1. Finance (Omar) already approved, nothing to do unless they email about price changes, then forward to Omar.
 - Weekly KPI email goes out Mondays, it's scheduled in Mailchimp. If numbers look off it's usually the Stripe sync lagging, wait a day.
 - Interns: Kai finishes the data cleanup task, ask Lucia if stuck.
 - Emergencies: text Lucia first. Only call me if the board deck numbers are wrong.`;
 
-const STEPS = ["Reading your brain dump", "Writing the handoff", "Pulling out owners and contacts", "Stress-testing it with your team's questions", "Setting up your desk"];
+const STEPS = ["Reading your brain dump", "Writing the handoff", "Pulling out owners and contacts", "Stripping anything that looks like a secret", "Setting up your desk"];
 
 function iso(d: Date) {
   return d.toISOString().slice(0, 10);
@@ -30,7 +30,7 @@ export default function Create() {
   useEffect(() => {
     if (!busy) return;
     setStep(0);
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 2600);
+    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 2400);
     return () => clearInterval(t);
   }, [busy]);
 
